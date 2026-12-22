@@ -1,0 +1,271 @@
+{
+  "info": {
+    "name": "Path Finder",
+    "description": "Complete Path Finder API flow. Run the folders in their saved order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create user",
+          "event": [{ "listen": "prerequest", "script": { "exec": ["pm.environment.set('testEmail', `demo.${Date.now()}@example.com`);"] } }, { "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "const user = pm.response.json();", "pm.expect(user).to.have.property('username');", "pm.environment.set('userId', user.id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"Demo User\",\n  \"email\": \"{{testEmail}}\"\n}" }, "url": "{{baseUrl}}/users" }
+        },
+        {
+          "name": "Get user",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "pm.expect(pm.response.json()).to.have.property('email');"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/{{userId}}" }
+        },
+        {
+          "name": "Update user",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }],
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"Demo User updated\",\n  \"email\": \"{{testEmail}}\"\n}" }, "url": "{{baseUrl}}/users/{{userId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Maps",
+      "item": [
+        {
+          "name": "Create main map",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "const map = pm.response.json();", "pm.expect(map.dimensions).to.be.an('object');", "pm.expect(map.obstacles).to.be.an('array');", "pm.environment.set('mapId', map.id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Main map\",\n  \"dimensions\": {\n    \"width\": 10,\n    \"height\": 10\n  },\n  \"obstacles\": []\n}" }, "url": "{{baseUrl}}/maps" }
+        },
+        {
+          "name": "Get main map",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/maps/{{mapId}}" }
+        },
+        {
+          "name": "Update main map",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }],
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Main map updated\",\n  \"dimensions\": {\n    \"width\": 10,\n    \"height\": 10\n  },\n  \"obstacles\": []\n}" }, "url": "{{baseUrl}}/maps/{{mapId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Obstacles",
+      "item": [
+        {
+          "name": "Create obstacle",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "const obstacle = pm.response.json();", "pm.expect(obstacle).to.have.property('position');", "pm.environment.set('obstacleId', obstacle.id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{mapId}}\",\n  \"position\": {\n    \"x\": 5,\n    \"y\": 3\n  },\n  \"size\": 2\n}" }, "url": "{{baseUrl}}/obstacles" }
+        },
+        {
+          "name": "Get obstacle",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "const obstacle = pm.response.json();", "pm.expect(obstacle.id).to.equal(pm.environment.get('obstacleId'));", "pm.expect(obstacle.position).to.be.an('object');", "pm.expect(obstacle.size).to.be.a('number');"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/obstacles/{{obstacleId}}" }
+        },
+        {
+          "name": "Get map obstacles",
+          "description": "The id in this GET request is the map id.",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "pm.expect(pm.response.json()).to.be.an('array');"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/maps/{{mapId}}/obstacles" }
+        },
+        {
+          "name": "Update obstacle",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }],
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"position\": {\n    \"x\": 5,\n    \"y\": 4\n  },\n  \"size\": 2\n}" }, "url": "{{baseUrl}}/obstacles/{{obstacleId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Waypoints",
+      "item": [
+        {
+          "name": "Create waypoint",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "const waypoint = pm.response.json();", "pm.expect(waypoint).to.have.property('position');", "pm.environment.set('waypointId', waypoint.id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{mapId}}\",\n  \"position\": {\n    \"x\": 8,\n    \"y\": 6\n  },\n  \"name\": \"Main stop\"\n}" }, "url": "{{baseUrl}}/waypoints" }
+        },
+        {
+          "name": "Get waypoint",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "const waypoint = pm.response.json();", "pm.expect(waypoint.id).to.equal(pm.environment.get('waypointId'));", "pm.expect(waypoint.position).to.be.an('object');", "pm.expect(waypoint.name).to.be.a('string');"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/waypoints/{{waypointId}}" }
+        },
+        {
+          "name": "Get map waypoints",
+          "description": "The id in this GET request is the map id.",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "pm.expect(pm.response.json()).to.be.an('array');"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/maps/{{mapId}}/waypoints" }
+        },
+        {
+          "name": "Update waypoint",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }],
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"position\": {\n    \"x\": 8,\n    \"y\": 7\n  },\n  \"name\": \"Main stop updated\"\n}" }, "url": "{{baseUrl}}/waypoints/{{waypointId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Routes",
+      "item": [
+        {
+          "name": "Create direct map",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "pm.environment.set('directMapId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Direct route map\",\n  \"dimensions\": { \"width\": 6, \"height\": 6 },\n  \"obstacles\": []\n}" }, "url": "{{baseUrl}}/maps" }
+        },
+        {
+          "name": "Create direct map waypoint",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "pm.environment.set('directWaypointId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{directMapId}}\",\n  \"position\": { \"x\": 3, \"y\": 3 },\n  \"name\": \"Direct stop\"\n}" }, "url": "{{baseUrl}}/waypoints" }
+        },
+        {
+          "name": "Analyze direct route",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "const analysis = pm.response.json();", "pm.expect(analysis.valid).to.equal(true);", "pm.expect(analysis.consideredAllRoutes).to.equal(true);", "pm.expect(analysis.optimizationStrategy).to.equal('permutations');"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{directMapId}}\",\n  \"startPoint\": { \"x\": 0, \"y\": 0 },\n  \"destinationPoint\": { \"x\": 5, \"y\": 5 }\n}" }, "url": "{{baseUrl}}/routes/analyze" }
+        },
+        {
+          "name": "Analyze invalid input",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 400', function () { pm.response.to.have.status(400); });", "pm.expect(pm.response.json().error.code).to.equal('VALIDATION_ERROR');"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"invalid\",\n  \"startPoint\": { \"x\": 0, \"y\": 0 },\n  \"destinationPoint\": { \"x\": 5, \"y\": 5 }\n}" }, "url": "{{baseUrl}}/routes/analyze" }
+        },
+        {
+          "name": "Route direct",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "const route = pm.response.json();", "pm.expect(route.optimizedPath).to.be.an('array');", "pm.expect(route.distance).to.equal(route.optimizedPath.length - 1);", "pm.expect(route.duration).to.equal(route.distance);", "pm.environment.set('directRouteId', route.id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{directMapId}}\",\n  \"startPoint\": { \"x\": 0, \"y\": 0 },\n  \"destinationPoint\": { \"x\": 5, \"y\": 5 },\n  \"userPreferences\": {}\n}" }, "url": "{{baseUrl}}/routes" }
+        },
+        {
+          "name": "Create obstacle route map",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "pm.environment.set('obstacleMapId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Obstacle route map\",\n  \"dimensions\": { \"width\": 5, \"height\": 5 },\n  \"obstacles\": [{ \"x\": 1, \"y\": 0 }]\n}" }, "url": "{{baseUrl}}/maps" }
+        },
+        {
+          "name": "Create obstacle map waypoint",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "pm.environment.set('obstacleWaypointId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{obstacleMapId}}\",\n  \"position\": { \"x\": 2, \"y\": 2 },\n  \"name\": \"Obstacle stop\"\n}" }, "url": "{{baseUrl}}/waypoints" }
+        },
+        {
+          "name": "Route avoids obstacle",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "const route = pm.response.json();", "pm.expect(route.optimizedPath).to.be.an('array');", "pm.expect(route.optimizedPath.some(function (position) { return position.x === 1 && position.y === 0; })).to.equal(false);", "pm.expect(route.distance).to.equal(route.optimizedPath.length - 1);", "pm.expect(route.duration).to.equal(route.distance);", "pm.environment.set('obstacleRouteId', route.id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{obstacleMapId}}\",\n  \"startPoint\": { \"x\": 0, \"y\": 0 },\n  \"destinationPoint\": { \"x\": 2, \"y\": 0 },\n  \"userPreferences\": {}\n}" }, "url": "{{baseUrl}}/routes" }
+        },
+        {
+          "name": "Create waypoint route map",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "pm.environment.set('waypointMapId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Waypoint route map\",\n  \"dimensions\": { \"width\": 7, \"height\": 7 },\n  \"obstacles\": []\n}" }, "url": "{{baseUrl}}/maps" }
+        },
+        {
+          "name": "Create first scenario waypoint",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "pm.environment.set('scenarioWaypointId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{waypointMapId}}\",\n  \"position\": { \"x\": 6, \"y\": 0 },\n  \"name\": \"First scenario stop\"\n}" }, "url": "{{baseUrl}}/waypoints" }
+        },
+        {
+          "name": "Route passes one waypoint",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "const route = pm.response.json();", "pm.expect(route.optimizedPath.some(function (position) { return position.x === 6 && position.y === 0; })).to.equal(true);", "pm.expect(route.distance).to.equal(route.optimizedPath.length - 1);", "pm.environment.set('routeId', route.id);", "pm.environment.set('routeUpdatedAt', route.updatedAt);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{waypointMapId}}\",\n  \"startPoint\": { \"x\": 0, \"y\": 0 },\n  \"destinationPoint\": { \"x\": 6, \"y\": 6 },\n  \"userPreferences\": {}\n}" }, "url": "{{baseUrl}}/routes" }
+        },
+        {
+          "name": "Create second scenario waypoint",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "pm.environment.set('secondWaypointId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{waypointMapId}}\",\n  \"position\": { \"x\": 0, \"y\": 6 },\n  \"name\": \"Second scenario stop\"\n}" }, "url": "{{baseUrl}}/waypoints" }
+        },
+        {
+          "name": "Route passes several waypoints",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "const route = pm.response.json();", "const firstIndex = route.optimizedPath.findIndex(function (position) { return position.x === 6 && position.y === 0; });", "const secondIndex = route.optimizedPath.findIndex(function (position) { return position.x === 0 && position.y === 6; });", "pm.expect(firstIndex).to.be.at.least(0);", "pm.expect(secondIndex).to.be.above(firstIndex);", "pm.expect(route.distance).to.equal(route.optimizedPath.length - 1);", "pm.expect(route.duration).to.equal(route.distance);", "pm.environment.set('waypointRouteId', route.id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{waypointMapId}}\",\n  \"startPoint\": { \"x\": 0, \"y\": 0 },\n  \"destinationPoint\": { \"x\": 6, \"y\": 6 },\n  \"userPreferences\": {}\n}" }, "url": "{{baseUrl}}/routes" }
+        },
+        {
+          "name": "Get route",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "pm.expect(pm.response.json().optimizedPath).to.be.an('array');"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/routes/{{routeId}}" }
+        },
+        {
+          "name": "Update route",
+          "event": [{ "listen": "prerequest", "script": { "exec": ["const start = Date.now();", "while (Date.now() - start < 20) {}"] } }, { "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "const route = pm.response.json();", "pm.expect(route.updatedAt).to.not.equal(pm.environment.get('routeUpdatedAt'));", "pm.expect(route.optimizedPath).to.be.an('array');", "pm.expect(route.distance).to.equal(route.optimizedPath.length - 1);"] } }],
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{waypointMapId}}\",\n  \"startPoint\": { \"x\": 1, \"y\": 1 },\n  \"destinationPoint\": { \"x\": 5, \"y\": 5 },\n  \"userPreferences\": {}\n}" }, "url": "{{baseUrl}}/routes/{{routeId}}" }
+        },
+        {
+          "name": "Create impossible map",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "pm.environment.set('impossibleMapId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Impossible route map\",\n  \"dimensions\": { \"width\": 3, \"height\": 3 },\n  \"obstacles\": [\n    { \"x\": 1, \"y\": 0 },\n    { \"x\": 1, \"y\": 1 },\n    { \"x\": 1, \"y\": 2 }\n  ]\n}" }, "url": "{{baseUrl}}/maps" }
+        },
+        {
+          "name": "Create impossible map waypoint",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "pm.environment.set('impossibleWaypointId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{impossibleMapId}}\",\n  \"position\": { \"x\": 0, \"y\": 2 },\n  \"name\": \"Reachable stop\"\n}" }, "url": "{{baseUrl}}/waypoints" }
+        },
+        {
+          "name": "Analyze impossible route",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 400', function () { pm.response.to.have.status(400); });", "pm.expect(pm.response.json().error.message).to.equal('Route not found');"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{impossibleMapId}}\",\n  \"startPoint\": { \"x\": 0, \"y\": 1 },\n  \"destinationPoint\": { \"x\": 2, \"y\": 1 }\n}" }, "url": "{{baseUrl}}/routes/analyze" }
+        },
+        {
+          "name": "Route impossible",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 400', function () { pm.response.to.have.status(400); });"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{impossibleMapId}}\",\n  \"startPoint\": { \"x\": 0, \"y\": 1 },\n  \"destinationPoint\": { \"x\": 2, \"y\": 1 },\n  \"userPreferences\": {}\n}" }, "url": "{{baseUrl}}/routes" }
+        },
+        {
+          "name": "Route start outside map",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 400', function () { pm.response.to.have.status(400); });"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"mapId\": \"{{directMapId}}\",\n  \"startPoint\": { \"x\": -1, \"y\": 0 },\n  \"destinationPoint\": { \"x\": 5, \"y\": 5 },\n  \"userPreferences\": {}\n}" }, "url": "{{baseUrl}}/routes" }
+        }
+      ]
+    },
+    {
+      "name": "API Statistics",
+      "description": "Creates its own traffic before reading the tracking statistics.",
+      "item": [
+        {
+          "name": "Create statistics user",
+          "event": [{ "listen": "prerequest", "script": { "exec": ["pm.environment.set('statsEmail', `tracking.${Date.now()}@example.com`);"] } }, { "listen": "test", "script": { "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "pm.environment.set('statsUserId', pm.response.json().id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"username\": \"Tracking user\",\n  \"email\": \"{{statsEmail}}\"\n}" }, "url": "{{baseUrl}}/users" }
+        },
+        {
+          "name": "Get statistics user",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/{{statsUserId}}" }
+        },
+        {
+          "name": "Get request statistics",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "const stats = pm.response.json();", "pm.expect(stats.total_requests).to.be.a('number');", "pm.expect(stats.total_requests).to.be.above(0);", "pm.expect(stats.breakdown).to.be.an('object');"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/stats/requests" }
+        },
+        {
+          "name": "Get response time statistics",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "const stats = pm.response.json();", "pm.expect(stats).to.be.an('object');", "Object.values(stats).forEach(function (time) { pm.expect(time.avg).to.be.at.least(time.min); pm.expect(time.avg).to.be.at.most(time.max); });"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/stats/response-times" }
+        },
+        {
+          "name": "Get status code statistics",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "const stats = pm.response.json();", "pm.expect(stats).to.be.an('object');", "pm.expect(stats).to.have.property('200');"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/stats/status-codes" }
+        },
+        {
+          "name": "Get popular endpoint",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "const stats = pm.response.json();", "pm.expect(stats.most_popular).to.be.a('string');", "pm.expect(stats.request_count).to.be.above(0);"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/stats/popular-endpoints" }
+        },
+        {
+          "name": "Delete statistics user",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/users/{{statsUserId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "description": "Shared resources are deleted only after all route scenarios finish.",
+      "item": [
+        { "name": "Delete updated route", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/routes/{{routeId}}" } },
+        { "name": "Get deleted route", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 404', function () { pm.response.to.have.status(404); });"] } }], "request": { "method": "GET", "url": "{{baseUrl}}/routes/{{routeId}}" } },
+        { "name": "Delete direct route", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/routes/{{directRouteId}}" } },
+        { "name": "Delete obstacle route", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/routes/{{obstacleRouteId}}" } },
+        { "name": "Delete waypoint route", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/routes/{{waypointRouteId}}" } },
+        { "name": "Delete second scenario waypoint", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/waypoints/{{secondWaypointId}}" } },
+        { "name": "Delete first scenario waypoint", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/waypoints/{{scenarioWaypointId}}" } },
+        { "name": "Delete main waypoint", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/waypoints/{{waypointId}}" } },
+        { "name": "Delete main obstacle", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/obstacles/{{obstacleId}}" } },
+        { "name": "Delete direct waypoint", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/waypoints/{{directWaypointId}}" } },
+        { "name": "Delete obstacle waypoint", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/waypoints/{{obstacleWaypointId}}" } },
+        { "name": "Delete impossible waypoint", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/waypoints/{{impossibleWaypointId}}" } },
+        { "name": "Delete direct map", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/maps/{{directMapId}}" } },
+        { "name": "Delete obstacle map", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/maps/{{obstacleMapId}}" } },
+        { "name": "Delete waypoint map", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/maps/{{waypointMapId}}" } },
+        { "name": "Delete impossible map", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/maps/{{impossibleMapId}}" } },
+        { "name": "Delete main map", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/maps/{{mapId}}" } },
+        { "name": "Delete user", "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }], "request": { "method": "DELETE", "url": "{{baseUrl}}/users/{{userId}}" } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+.git
+.gitignore
+.github
+.env*
+node_modules
+**/node_modules
+frontend/dist
+coverage
+logs
+assets
+docs
+jmeter
+postman
+tests
+*.log

@@ -1,0 +1,63 @@
+{
+  "author": "Uriel España",
+  "name": "path-finder-backend",
+  "version": "1.0.0",
+  "description": "Backend sencillo para administrar mapas y calcular rutas",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest --runInBand --testPathIgnorePatterns=tests/e2e",
+    "test:e2e": "NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/e2e/pathfinder.e2e.test.js",
+    "test:watch": "NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest --watch --testPathIgnorePatterns=tests/e2e",
+    "test:coverage": "NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest --coverage --runInBand --testPathIgnorePatterns=tests/e2e",
+    "lint": "eslint .",
+    "test:ui": "node frontend/node_modules/vitest/vitest.mjs run --root frontend"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "pg": "^8.16.3",
+    "pg-hstore": "^2.3.4",
+    "sequelize": "^6.37.7",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "jest": "^30.4.2",
+    "nodemon": "^3.1.10"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "src/services/**/*.js",
+      "src/controllers/**/*.js",
+      "src/domain/**/*.js",
+      "src/errors/**/*.js",
+      "src/repositories/contracts.js",
+      "src/middlewares/**/*.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 70,
+        "functions": 70,
+        "lines": 70,
+        "statements": 70
+      }
+    },
+    "testMatch": [
+      "<rootDir>/tests/**/*.test.js"
+    ]
+  },
+  "packageManager": "pnpm@11.29.1",
+  "engines": {
+    "node": "^24.15.0 || ^26.0.0",
+    "pnpm": "11.29.1"
+  },
+  "license": "MIT"
+}

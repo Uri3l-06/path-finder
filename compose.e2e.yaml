@@ -1,0 +1,19 @@
+# Temporary, isolated database for destructive E2E tests only.
+services:
+  postgres-e2e:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    ports:
+      - "127.0.0.1:55432:5432"
+    environment:
+      POSTGRES_DB: path_finder_e2e
+      POSTGRES_USER: path_finder_e2e
+      POSTGRES_PASSWORD: ${E2E_DB_PASSWORD:?Set E2E_DB_PASSWORD in .env.e2e}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'pg_isready -U path_finder_e2e -d path_finder_e2e'
+      interval: 5s
+      timeout: 3s
+      retries: 10
