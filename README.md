@@ -1,5 +1,7 @@
 # Path Finder
 
+[![CI status](https://github.com/Uri3l-06/path-finder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Uri3l-06/path-finder/actions/workflows/ci.yml)
+
 Path Finder is a local route-planning application for rectangular grids. Build a map, place obstacles and required waypoints, then inspect a route from a chosen start to a destination. A React interface uses an Express API backed by PostgreSQL.
 
 ## Demo
@@ -102,7 +104,7 @@ pnpm --filter path-finder-frontend build
 
 ## Continuous integration
 
-[GitHub Actions CI](.github/workflows/ci.yml) is configured for pushes to `main` and pull requests. It installs from the frozen lockfile, runs lint, backend and UI tests, selected backend coverage, guarded API E2E against temporary PostgreSQL, and the frontend build. It uploads coverage as an artifact. **The workflow has not yet been validated by a remote GitHub run**, so there is no passing-status badge.
+[GitHub Actions CI](.github/workflows/ci.yml) is configured for pushes to `main` and pull requests. It installs from the frozen lockfile, runs lint, backend and UI tests, selected backend coverage, guarded API E2E against temporary PostgreSQL, and the frontend build. It uploads coverage as an artifact. The [latest CI runs](https://github.com/Uri3l-06/path-finder/actions/workflows/ci.yml) provide the current validation status; a successful run is available for the published `main` branch.
 
 ## Limitations
 
